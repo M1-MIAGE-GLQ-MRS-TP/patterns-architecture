@@ -1,4 +1,4 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.model;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.orders.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -6,6 +6,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+
+import fr.amu.univ.miage.m1.glq.mrs.bbom.products.domain.Product;
 
 import java.math.BigDecimal;
 
@@ -66,4 +68,5 @@ public class OrderLine {
         this.linePrice = linePrice;
     }
 }
+
 

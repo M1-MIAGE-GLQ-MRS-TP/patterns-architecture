@@ -1,12 +1,11 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.controller;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.orders.web;
 
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Order;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.OrderLine;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.OrderStatus;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.service.OrderService;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.service.ProductService;
-import org.springframework.dao.DataIntegrityViolationException;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.orders.application.OrderService;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.orders.domain.Order;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.orders.domain.OrderLine;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.orders.domain.OrderStatus;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.products.application.ProductService;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.products.domain.Product;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -68,41 +67,6 @@ public class OrderController {
         return "order-form";
     }
 
-    @PostMapping("/products")
-    public String createProduct(
-            @RequestParam String name,
-            @RequestParam BigDecimal price,
-            @RequestParam(defaultValue = "/orders") String redirectPath,
-            RedirectAttributes redirectAttributes
-    ) {
-        try {
-            if ((name == null || name.trim().isBlank()) || (price != null && price.compareTo(BigDecimal.ZERO) < 0)) {
-                redirectAttributes.addFlashAttribute("error", "Produit invalide (nom/prix).");
-                return "redirect:" + redirectPath;
-            }
-            Product product = productService.create(name, price);
-            redirectAttributes.addFlashAttribute("success", "Produit créé: " + product.getName());
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Erreur lors de la création du produit.");
-        }
-        return "redirect:" + redirectPath;
-    }
-
-    @PostMapping("/products/{id}/delete")
-    public String deleteProduct(
-            @PathVariable Long id,
-            @RequestParam(defaultValue = "/orders") String redirectPath,
-            RedirectAttributes redirectAttributes
-    ) {
-        try {
-            productService.deleteById(id);
-            redirectAttributes.addFlashAttribute("success", "Produit supprimé (#" + id + ").");
-        } catch (DataIntegrityViolationException exception) {
-            redirectAttributes.addFlashAttribute("error", "Produit utilisé dans des commandes, suppression refusée.");
-        }
-        return "redirect:" + redirectPath;
-    }
-
     @PostMapping("/orders/save")
     @Transactional
     public String saveOrder(
@@ -114,20 +78,20 @@ public class OrderController {
     ) {
         Order order = (id == null)
                 ? orderService.create()
-                : orderService.findById(id).orElseGet(() -> orderService.create());
+                : orderService.findById(id).orElseGet(orderService::create);
 
         if (order.getStatus() == null) {
             order.setStatus(OrderStatus.DRAFT);
         }
 
         order.getLines().clear();
-        List<Product> foundProducts = (productIds == null || productIds.isEmpty()) 
-                ? List.of() 
+        List<Product> foundProducts = (productIds == null || productIds.isEmpty())
+                ? List.of()
                 : productIds.stream()
-                    .map(productService::findById)
-                    .filter(Optional::isPresent)
-                    .map(Optional::get)
-                    .toList();
+                .map(productService::findById)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .toList();
 
         if (productIds != null && quantities != null) {
             for (int i = 0; i < Math.min(productIds.size(), quantities.size()); i++) {
@@ -186,4 +150,3 @@ public class OrderController {
         return value.setScale(2, RoundingMode.HALF_UP);
     }
 }
-

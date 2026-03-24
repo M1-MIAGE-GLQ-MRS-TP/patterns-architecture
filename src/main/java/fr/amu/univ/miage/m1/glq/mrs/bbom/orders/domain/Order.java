@@ -1,4 +1,4 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.model;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.orders.domain;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -64,4 +64,6 @@ public class Order {
         return total.setScale(2, RoundingMode.HALF_UP);
     }
 }
+
+
 

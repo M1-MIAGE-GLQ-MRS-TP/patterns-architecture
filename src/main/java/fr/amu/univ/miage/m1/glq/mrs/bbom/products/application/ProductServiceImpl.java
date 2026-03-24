@@ -1,7 +1,7 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.service;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.products.application;
 
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.repository.ProductRepository;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.products.domain.Product;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.products.infrastructure.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,4 +61,5 @@ public class ProductServiceImpl implements ProductService {
         return value.setScale(2, RoundingMode.HALF_UP);
     }
 }
+
 

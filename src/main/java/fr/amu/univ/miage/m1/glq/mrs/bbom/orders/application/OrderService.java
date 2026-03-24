@@ -1,6 +1,6 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.service;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.orders.application;
 
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Order;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.orders.domain.Order;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,4 +31,5 @@ public interface OrderService {
      */
     Order validate(Long id);
 }
+
 

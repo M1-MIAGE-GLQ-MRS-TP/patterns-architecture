@@ -1,6 +1,6 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.service;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.products.application;
 
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.products.domain.Product;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -33,4 +33,5 @@ public interface ProductService {
      */
     long count();
 }
+
 

@@ -1,8 +1,8 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.service;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.orders.application;
 
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Order;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.OrderStatus;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.repository.OrderRepository;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.orders.domain.Order;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.orders.domain.OrderStatus;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.orders.infrastructure.OrderRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,4 +54,5 @@ public class OrderServiceImpl implements OrderService {
         return orderRepository.save(order);
     }
 }
+
 

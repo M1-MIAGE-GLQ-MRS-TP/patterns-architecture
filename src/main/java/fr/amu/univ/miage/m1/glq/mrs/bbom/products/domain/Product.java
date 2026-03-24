@@ -1,4 +1,4 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.model;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.products.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -42,4 +42,5 @@ public class Product {
         this.price = price;
     }
 }
+
 

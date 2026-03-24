@@ -1,7 +1,6 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.bootstrap;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.products.bootstrap;
 
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.service.ProductService;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.products.application.ProductService;
 import net.datafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -66,4 +65,5 @@ public class DataSeeder implements CommandLineRunner {
         }
     }
 }
+
 
