@@ -1,23 +1,17 @@
 package fr.amu.univ.miage.m1.glq.mrs.bbom;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Order;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.model.OrderLine;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.model.OrderStatus;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.repository.OrderRepository;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.repository.ProductRepository;
 import net.datafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -29,7 +23,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -292,181 +285,4 @@ public class BbomApplication {
             return value.setScale(2, RoundingMode.HALF_UP);
         }
     }
-
-}
-
-/**
- * Order status enumeration: DRAFT or VALIDATED.
- */
-enum OrderStatus {
-    DRAFT,
-    VALIDATED
-}
-
-/**
- * Product entity: represents a purchasable item.
- */
-@Entity
-class Product {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    private String name;
-
-    private BigDecimal price;
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public BigDecimal getPrice() {
-        return price;
-    }
-
-    public void setPrice(BigDecimal price) {
-        this.price = price;
-    }
-}
-
-/**
- * Order entity: represents a customer order with multiple line items.
- */
-@Entity
-@Table(name = "orders")
-class Order {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Enumerated(EnumType.STRING)
-    private OrderStatus status = OrderStatus.DRAFT;
-
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    private List<OrderLine> lines = new ArrayList<>();
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public OrderStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(OrderStatus status) {
-        this.status = status;
-    }
-
-    public List<OrderLine> getLines() {
-        return lines;
-    }
-
-    public void setLines(List<OrderLine> lines) {
-        this.lines = lines;
-    }
-
-    /**
-     * Calculates total order price from all line items.
-     */
-    public BigDecimal getTotalPrice() {
-        BigDecimal total = BigDecimal.ZERO;
-        for (OrderLine line : lines) {
-            if (line.getLinePrice() != null) {
-                total = total.add(line.getLinePrice());
-            }
-        }
-        return total.setScale(2, RoundingMode.HALF_UP);
-    }
-}
-
-/**
- * OrderLine entity: represents a single line item in an order.
- */
-@Entity
-class OrderLine {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    private Order order;
-
-    @ManyToOne(fetch = FetchType.EAGER)
-    private Product product;
-
-    private Integer quantity;
-
-    private BigDecimal linePrice;
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Order getOrder() {
-        return order;
-    }
-
-    public void setOrder(Order order) {
-        this.order = order;
-    }
-
-    public Product getProduct() {
-        return product;
-    }
-
-    public void setProduct(Product product) {
-        this.product = product;
-    }
-
-    public Integer getQuantity() {
-        return quantity;
-    }
-
-    public void setQuantity(Integer quantity) {
-        this.quantity = quantity;
-    }
-
-    public BigDecimal getLinePrice() {
-        return linePrice;
-    }
-
-    public void setLinePrice(BigDecimal linePrice) {
-        this.linePrice = linePrice;
-    }
-}
-
-/**
- * Repository interface for Product persistence.
- */
-interface ProductRepository extends JpaRepository<Product, Long> {
-}
-
-/**
- * Repository interface for Order persistence.
- */
-interface OrderRepository extends JpaRepository<Order, Long> {
-    List<Order> findAllByOrderByIdDesc();
 }

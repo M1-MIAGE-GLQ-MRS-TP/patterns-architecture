@@ -1,11 +1,17 @@
 package fr.amu.univ.miage.m1.glq.mrs.bbom;
 
+import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Order;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.model.OrderLine;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.model.OrderStatus;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.repository.OrderRepository;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.repository.ProductRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
