@@ -4,8 +4,8 @@ import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Order;
 import fr.amu.univ.miage.m1.glq.mrs.bbom.model.OrderLine;
 import fr.amu.univ.miage.m1.glq.mrs.bbom.model.OrderStatus;
 import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.repository.OrderRepository;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.repository.ProductRepository;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.service.OrderService;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.service.ProductService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,12 +24,12 @@ import java.util.Optional;
 @Controller
 public class OrderController {
 
-    private final ProductRepository productRepository;
-    private final OrderRepository orderRepository;
+    private final ProductService productService;
+    private final OrderService orderService;
 
-    public OrderController(ProductRepository productRepository, OrderRepository orderRepository) {
-        this.productRepository = productRepository;
-        this.orderRepository = orderRepository;
+    public OrderController(ProductService productService, OrderService orderService) {
+        this.productService = productService;
+        this.orderService = orderService;
     }
 
     @GetMapping("/")
@@ -39,14 +39,14 @@ public class OrderController {
 
     @GetMapping("/orders")
     public String listOrders(Model model) {
-        model.addAttribute("orders", orderRepository.findAllByOrderByIdDesc());
-        model.addAttribute("newOrderEnabled", !productRepository.findAll().isEmpty());
+        model.addAttribute("orders", orderService.findAllByOrderByIdDesc());
+        model.addAttribute("newOrderEnabled", productService.count() > 0);
         return "orders";
     }
 
     @GetMapping("/orders/new")
     public String newOrder(Model model, RedirectAttributes redirectAttributes) {
-        List<Product> products = productRepository.findAll();
+        List<Product> products = productService.findAll();
         if (products.isEmpty()) {
             redirectAttributes.addFlashAttribute("error", "Créez au moins un produit avant de créer une commande.");
             return "redirect:/orders";
@@ -58,13 +58,13 @@ public class OrderController {
 
     @GetMapping("/orders/{id}/edit")
     public String editOrder(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
-        Optional<Order> order = orderRepository.findById(id);
+        Optional<Order> order = orderService.findById(id);
         if (order.isEmpty()) {
             redirectAttributes.addFlashAttribute("error", "Commande introuvable: #" + id);
             return "redirect:/orders";
         }
         model.addAttribute("order", order.get());
-        model.addAttribute("products", productRepository.findAll());
+        model.addAttribute("products", productService.findAll());
         return "order-form";
     }
 
@@ -75,15 +75,16 @@ public class OrderController {
             @RequestParam(defaultValue = "/orders") String redirectPath,
             RedirectAttributes redirectAttributes
     ) {
-        Product product = new Product();
-        product.setName(name == null ? "" : name.trim());
-        product.setPrice(normalizePrice(price));
-        if (product.getName().isBlank() || product.getPrice().compareTo(BigDecimal.ZERO) < 0) {
-            redirectAttributes.addFlashAttribute("error", "Produit invalide (nom/prix).");
-            return "redirect:" + redirectPath;
+        try {
+            if ((name == null || name.trim().isBlank()) || (price != null && price.compareTo(BigDecimal.ZERO) < 0)) {
+                redirectAttributes.addFlashAttribute("error", "Produit invalide (nom/prix).");
+                return "redirect:" + redirectPath;
+            }
+            Product product = productService.create(name, price);
+            redirectAttributes.addFlashAttribute("success", "Produit créé: " + product.getName());
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Erreur lors de la création du produit.");
         }
-        productRepository.save(product);
-        redirectAttributes.addFlashAttribute("success", "Produit créé: " + product.getName());
         return "redirect:" + redirectPath;
     }
 
@@ -94,7 +95,7 @@ public class OrderController {
             RedirectAttributes redirectAttributes
     ) {
         try {
-            productRepository.deleteById(id);
+            productService.deleteById(id);
             redirectAttributes.addFlashAttribute("success", "Produit supprimé (#" + id + ").");
         } catch (DataIntegrityViolationException exception) {
             redirectAttributes.addFlashAttribute("error", "Produit utilisé dans des commandes, suppression refusée.");
@@ -112,15 +113,21 @@ public class OrderController {
             RedirectAttributes redirectAttributes
     ) {
         Order order = (id == null)
-                ? new Order()
-                : orderRepository.findById(id).orElseGet(Order::new);
+                ? orderService.create()
+                : orderService.findById(id).orElseGet(() -> orderService.create());
 
         if (order.getStatus() == null) {
             order.setStatus(OrderStatus.DRAFT);
         }
 
         order.getLines().clear();
-        List<Product> foundProducts = productRepository.findAllById(productIds == null ? List.of() : productIds);
+        List<Product> foundProducts = (productIds == null || productIds.isEmpty()) 
+                ? List.of() 
+                : productIds.stream()
+                    .map(productService::findById)
+                    .filter(Optional::isPresent)
+                    .map(Optional::get)
+                    .toList();
 
         if (productIds != null && quantities != null) {
             for (int i = 0; i < Math.min(productIds.size(), quantities.size()); i++) {
@@ -156,21 +163,19 @@ public class OrderController {
             order.setStatus(OrderStatus.DRAFT);
         }
 
-        Order savedOrder = orderRepository.save(order);
+        Order savedOrder = orderService.save(order);
         redirectAttributes.addFlashAttribute("success", "Commande #" + savedOrder.getId() + " sauvegardée.");
         return "redirect:/orders";
     }
 
     @PostMapping("/orders/{id}/validate")
     public String validateOrder(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        Optional<Order> order = orderRepository.findById(id);
-        if (order.isEmpty()) {
-            redirectAttributes.addFlashAttribute("error", "Commande introuvable: #" + id);
-            return "redirect:/orders";
+        try {
+            orderService.validate(id);
+            redirectAttributes.addFlashAttribute("success", "Commande #" + id + " validée.");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
-        order.get().setStatus(OrderStatus.VALIDATED);
-        orderRepository.save(order.get());
-        redirectAttributes.addFlashAttribute("success", "Commande #" + id + " validée.");
         return "redirect:/orders";
     }
 

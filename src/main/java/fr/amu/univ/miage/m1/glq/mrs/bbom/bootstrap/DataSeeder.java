@@ -1,7 +1,7 @@
 package fr.amu.univ.miage.m1.glq.mrs.bbom.bootstrap;
 
 import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.repository.ProductRepository;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.service.ProductService;
 import net.datafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -13,15 +13,15 @@ import java.util.Locale;
 @Component
 public class DataSeeder implements CommandLineRunner {
 
-    private final ProductRepository productRepository;
+    private final ProductService productService;
 
-    public DataSeeder(ProductRepository productRepository) {
-        this.productRepository = productRepository;
+    public DataSeeder(ProductService productService) {
+        this.productService = productService;
     }
 
     @Override
     public void run(String... args) {
-        if (productRepository.count() > 0) {
+        if (productService.count() > 0) {
             return;
         }
 
@@ -62,10 +62,7 @@ public class DataSeeder implements CommandLineRunner {
             BigDecimal productPrice = BigDecimal.valueOf(faker.number().randomDouble(2, minimumPrice, maximumPrice))
                     .setScale(2, RoundingMode.HALF_UP);
 
-            Product product = new Product();
-            product.setName(productName);
-            product.setPrice(productPrice);
-            productRepository.save(product);
+            productService.create(productName, productPrice);
         }
     }
 }
