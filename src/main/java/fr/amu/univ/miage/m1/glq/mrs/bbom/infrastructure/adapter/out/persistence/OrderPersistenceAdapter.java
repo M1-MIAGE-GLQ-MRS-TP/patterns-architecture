@@ -1,8 +1,8 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.adapter.out.persistence;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.infrastructure.adapter.out.persistence;
 
 import fr.amu.univ.miage.m1.glq.mrs.bbom.application.port.out.OrderPersistencePort;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Order;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.repository.OrderRepository;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Order;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.infrastructure.persistence.repository.OrderRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -32,4 +32,5 @@ public class OrderPersistenceAdapter implements OrderPersistencePort {
         return orderRepository.save(order);
     }
 }
+
 

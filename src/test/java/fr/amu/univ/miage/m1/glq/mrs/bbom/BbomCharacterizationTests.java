@@ -1,11 +1,11 @@
 package fr.amu.univ.miage.m1.glq.mrs.bbom;
 
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Order;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.OrderLine;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.OrderStatus;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.repository.OrderRepository;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.repository.ProductRepository;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Order;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderLine;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderStatus;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Product;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.infrastructure.persistence.repository.OrderRepository;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.infrastructure.persistence.repository.ProductRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

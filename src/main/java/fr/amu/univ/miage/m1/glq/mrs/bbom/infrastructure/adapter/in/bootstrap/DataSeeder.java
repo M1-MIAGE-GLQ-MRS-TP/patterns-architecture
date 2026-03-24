@@ -1,7 +1,7 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.adapter.in.bootstrap;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.infrastructure.adapter.in.bootstrap;
 
 import fr.amu.univ.miage.m1.glq.mrs.bbom.application.port.out.ProductPersistencePort;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Product;
 import net.datafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -66,4 +66,5 @@ public class DataSeeder {
         };
     }
 }
+
 

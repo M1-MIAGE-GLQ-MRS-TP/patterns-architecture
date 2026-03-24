@@ -1,8 +1,8 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.adapter.out.persistence;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.infrastructure.adapter.out.persistence;
 
 import fr.amu.univ.miage.m1.glq.mrs.bbom.application.port.out.ProductPersistencePort;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.repository.ProductRepository;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Product;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.infrastructure.persistence.repository.ProductRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -41,4 +41,5 @@ public class ProductPersistenceAdapter implements ProductPersistencePort {
         productRepository.deleteById(id);
     }
 }
+
 

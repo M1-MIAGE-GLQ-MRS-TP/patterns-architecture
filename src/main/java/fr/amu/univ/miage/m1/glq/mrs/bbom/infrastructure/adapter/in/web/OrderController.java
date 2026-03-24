@@ -1,9 +1,9 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.adapter.in.web;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.infrastructure.adapter.in.web;
 
 import fr.amu.univ.miage.m1.glq.mrs.bbom.application.port.in.OrderUseCase;
 import fr.amu.univ.miage.m1.glq.mrs.bbom.application.port.in.ProductUseCase;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Order;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Order;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Product;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -119,4 +119,5 @@ public class OrderController {
         return "redirect:/orders";
     }
 }
+
 

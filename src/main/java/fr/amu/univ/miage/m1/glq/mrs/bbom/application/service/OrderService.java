@@ -3,10 +3,10 @@ package fr.amu.univ.miage.m1.glq.mrs.bbom.application.service;
 import fr.amu.univ.miage.m1.glq.mrs.bbom.application.port.in.OrderUseCase;
 import fr.amu.univ.miage.m1.glq.mrs.bbom.application.port.out.OrderPersistencePort;
 import fr.amu.univ.miage.m1.glq.mrs.bbom.application.port.out.ProductPersistencePort;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Order;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.OrderLine;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.OrderStatus;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Order;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderLine;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderStatus;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Product;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

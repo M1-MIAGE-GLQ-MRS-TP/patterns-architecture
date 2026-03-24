@@ -1,5 +1,4 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.model;
-
+package fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -20,7 +19,7 @@ public class OrderLine {
     private Order order;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    private Product product;
+    private fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Product product;
 
     private Integer quantity;
 
@@ -42,11 +41,11 @@ public class OrderLine {
         this.order = order;
     }
 
-    public Product getProduct() {
+    public fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Product getProduct() {
         return product;
     }
 
-    public void setProduct(Product product) {
+    public void setProduct(fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Product product) {
         this.product = product;
     }
 
@@ -66,4 +65,5 @@ public class OrderLine {
         this.linePrice = linePrice;
     }
 }
+
 

@@ -1,6 +1,6 @@
 package fr.amu.univ.miage.m1.glq.mrs.bbom.application.port.out;
 
-import fr.amu.univ.miage.m1.glq.mrs.bbom.model.Product;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Product;
 
 import java.util.List;
 

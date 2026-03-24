@@ -1,4 +1,4 @@
-package fr.amu.univ.miage.m1.glq.mrs.bbom.model;
+package fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -25,10 +25,10 @@ public class Order {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    private OrderStatus status = OrderStatus.DRAFT;
+    private fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderStatus status = fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderStatus.DRAFT;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    private List<OrderLine> lines = new ArrayList<>();
+    private List<fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderLine> lines = new ArrayList<>();
 
     public Long getId() {
         return id;
@@ -38,25 +38,25 @@ public class Order {
         this.id = id;
     }
 
-    public OrderStatus getStatus() {
+    public fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderStatus getStatus() {
         return status;
     }
 
-    public void setStatus(OrderStatus status) {
+    public void setStatus(fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderStatus status) {
         this.status = status;
     }
 
-    public List<OrderLine> getLines() {
+    public List<fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderLine> getLines() {
         return lines;
     }
 
-    public void setLines(List<OrderLine> lines) {
+    public void setLines(List<fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderLine> lines) {
         this.lines = lines;
     }
 
     public BigDecimal getTotalPrice() {
         BigDecimal total = BigDecimal.ZERO;
-        for (OrderLine line : lines) {
+        for (fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderLine line : lines) {
             if (line.getLinePrice() != null) {
                 total = total.add(line.getLinePrice());
             }
@@ -64,4 +64,5 @@ public class Order {
         return total.setScale(2, RoundingMode.HALF_UP);
     }
 }
+
 
