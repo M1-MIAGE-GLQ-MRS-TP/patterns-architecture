@@ -77,7 +77,7 @@
                                         <option th:each="p : ${products}"
                                                 th:value="${p.id}"
                                                 th:data-price="${p.price}"
-                                                th:selected="${line.product != null and line.product.id == p.id}"
+                                                th:selected="${line.productId != null and line.productId == p.id}"
                                                 th:text="${p.name}"></option>
                                     </select>
                                 </td>

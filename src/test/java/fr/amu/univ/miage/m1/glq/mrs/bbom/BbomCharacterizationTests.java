@@ -1,11 +1,13 @@
 package fr.amu.univ.miage.m1.glq.mrs.bbom;
 
-import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Order;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderLine;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.OrderStatus;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.domaine.model.Product;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.infrastructure.persistence.repository.OrderRepository;
-import fr.amu.univ.miage.m1.glq.mrs.bbom.infrastructure.persistence.repository.ProductRepository;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.order.domain.api.FindOrder;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.order.domain.api.ListOrders;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.order.domain.api.SaveOrder;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.order.domain.Order;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.order.domain.OrderLine;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.order.domain.OrderStatus;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.product.infrastructure.persistence.ProductRepository;
+import fr.amu.univ.miage.m1.glq.mrs.bbom.product.infrastructure.persistence.entity.ProductEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -41,14 +43,20 @@ class BbomCharacterizationTests {
     private ProductRepository productRepository;
 
     @Autowired
-    private OrderRepository orderRepository;
+    private ListOrders listOrders;
+
+    @Autowired
+    private FindOrder findOrder;
+
+    @Autowired
+    private SaveOrder saveOrder;
 
     @Test
     void seedShouldGenerateTenCoherentProducts() {
-        List<Product> products = productRepository.findAll();
+        List<ProductEntity> products = productRepository.findAll();
 
         assertEquals(10, products.size());
-        for (Product product : products) {
+        for (ProductEntity product : products) {
             assertNotNull(product.getId());
             assertNotNull(product.getName());
             assertFalse(product.getName().isBlank());
@@ -106,10 +114,10 @@ class BbomCharacterizationTests {
                 .andExpect(redirectedUrl("/orders"))
                 .andExpect(flash().attributeExists("success"));
 
-        List<Product> products = productRepository.findAll();
+        List<ProductEntity> products = productRepository.findAll();
         assertEquals(beforeCount + 1, products.size());
 
-        Product created = products.stream()
+        ProductEntity created = products.stream()
                 .filter(p -> "Product test".equals(p.getName()))
                 .findFirst()
                 .orElseThrow();
@@ -133,7 +141,7 @@ class BbomCharacterizationTests {
 
     @Test
     void deleteProductRemovesWhenUnused() throws Exception {
-        Product product = createProduct("Disposable", "4.20");
+        ProductEntity product = createProduct("Disposable", "4.20");
 
         mockMvc.perform(post("/products/{id}/delete", product.getId())
                         .param("redirectPath", "/orders"))
@@ -146,7 +154,7 @@ class BbomCharacterizationTests {
 
     @Test
     void deleteProductUsedInOrderShowsBehavior() throws Exception {
-        Product product = createProduct("Locked product", "7.00");
+        ProductEntity product = createProduct("Locked product", "7.00");
         createDraftOrderWithLine(product, 2);
 
         mockMvc.perform(post("/products/{id}/delete", product.getId())
@@ -158,8 +166,8 @@ class BbomCharacterizationTests {
 
     @Test
     void saveOrderCreatesDraftAndCalculatesTotal() throws Exception {
-        Product p1 = createProduct("Notebook test", "5.50");
-        Product p2 = createProduct("Pen test", "1.25");
+        ProductEntity p1 = createProduct("Notebook test", "5.50");
+        ProductEntity p2 = createProduct("Pen test", "1.25");
 
         mockMvc.perform(post("/orders/save")
                         .param("action", "save")
@@ -169,7 +177,7 @@ class BbomCharacterizationTests {
                 .andExpect(redirectedUrl("/orders"))
                 .andExpect(flash().attributeExists("success"));
 
-        Order saved = orderRepository.findAllByOrderByIdDesc().getFirst();
+        Order saved = listOrders.listDesc().getFirst();
         assertEquals(OrderStatus.DRAFT, saved.getStatus());
         assertEquals(2, saved.getLines().size());
 
@@ -179,7 +187,7 @@ class BbomCharacterizationTests {
 
     @Test
     void saveOrderValidateChangesStatusToValidated() throws Exception {
-        Product p1 = createProduct("Planner test", "9.00");
+        ProductEntity p1 = createProduct("Planner test", "9.00");
 
         mockMvc.perform(post("/orders/save")
                         .param("action", "validate")
@@ -188,13 +196,13 @@ class BbomCharacterizationTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/orders"));
 
-        Order saved = orderRepository.findAllByOrderByIdDesc().getFirst();
+        Order saved = listOrders.listDesc().getFirst();
         assertEquals(OrderStatus.VALIDATED, saved.getStatus());
     }
 
     @Test
     void saveOrderIgnoresInvalidLinesAndUnknownProducts() throws Exception {
-        Product p1 = createProduct("Binder test", "6.00");
+        ProductEntity p1 = createProduct("Binder test", "6.00");
 
         mockMvc.perform(post("/orders/save")
                         .param("action", "save")
@@ -203,7 +211,7 @@ class BbomCharacterizationTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/orders"));
 
-        Order saved = orderRepository.findAllByOrderByIdDesc().getFirst();
+        Order saved = listOrders.listDesc().getFirst();
         assertEquals(0, saved.getLines().size());
         assertEquals(new BigDecimal("0.00"), saved.getTotalPrice());
     }
@@ -218,7 +226,7 @@ class BbomCharacterizationTests {
 
     @Test
     void editOrderExistingDisplaysForm() throws Exception {
-        Product product = createProduct("Product edit", "8.50");
+        ProductEntity product = createProduct("Product edit", "8.50");
         Order order = createDraftOrderWithLine(product, 1);
 
         mockMvc.perform(get("/orders/{id}/edit", order.getId()))
@@ -238,7 +246,7 @@ class BbomCharacterizationTests {
 
     @Test
     void validateOrderExistingChangesStatusToValidated() throws Exception {
-        Product product = createProduct("Product validate", "2.20");
+        ProductEntity product = createProduct("Product validate", "2.20");
         Order order = createDraftOrderWithLine(product, 3);
 
         mockMvc.perform(post("/orders/{id}/validate", order.getId()))
@@ -246,7 +254,7 @@ class BbomCharacterizationTests {
                 .andExpect(redirectedUrl("/orders"))
                 .andExpect(flash().attributeExists("success"));
 
-        Order updated = orderRepository.findById(order.getId()).orElseThrow();
+        Order updated = findOrder.findById(order.getId()).orElseThrow();
         assertEquals(OrderStatus.VALIDATED, updated.getStatus());
     }
 
@@ -256,11 +264,9 @@ class BbomCharacterizationTests {
 
         OrderLine l1 = new OrderLine();
         l1.setLinePrice(new BigDecimal("12.30"));
-        l1.setOrder(order);
 
         OrderLine l2 = new OrderLine();
         l2.setLinePrice(null);
-        l2.setOrder(order);
 
         order.getLines().add(l1);
         order.getLines().add(l2);
@@ -268,25 +274,15 @@ class BbomCharacterizationTests {
         assertEquals(new BigDecimal("12.30"), order.getTotalPrice());
     }
 
-    private Product createProduct(String name, String price) {
-        Product p = new Product();
-        p.setName(name);
-        p.setPrice(new BigDecimal(price).setScale(2, RoundingMode.HALF_UP));
-        return productRepository.save(p);
+    private ProductEntity createProduct(String name, String price) {
+        ProductEntity product = new ProductEntity();
+        product.setName(name);
+        product.setPrice(new BigDecimal(price).setScale(2, RoundingMode.HALF_UP));
+        return productRepository.save(product);
     }
 
-    private Order createDraftOrderWithLine(Product product, int quantity) {
-        Order order = new Order();
-        order.setStatus(OrderStatus.DRAFT);
-
-        OrderLine line = new OrderLine();
-        line.setOrder(order);
-        line.setProduct(product);
-        line.setQuantity(quantity);
-        line.setLinePrice(product.getPrice().multiply(BigDecimal.valueOf(quantity)).setScale(2, RoundingMode.HALF_UP));
-
-        order.getLines().add(line);
-        return orderRepository.save(order);
+    private Order createDraftOrderWithLine(ProductEntity product, int quantity) {
+        return saveOrder.save(null, "save", List.of(product.getId()), List.of(quantity));
     }
 }
 
